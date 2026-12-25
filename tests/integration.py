@@ -633,7 +633,7 @@ class DockerLab(unittest.TestCase):
 
     def test_transfer(self):
         """COURSE-1/6. Run the unseen exercise verbatim with a separate state directory."""
-        code = Path("instructor/transfer.md").read_text().split("```python\n")[1].split("```")[0]
+        code = Path("transfer.md").read_text().split("```python\n")[1].split("```")[0]
         self.root.mkdir()
         source = self.root / "board.py"
         source.write_text(code)

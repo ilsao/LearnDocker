@@ -91,9 +91,8 @@ class Browser(unittest.TestCase):
                 "lab3",
                 "lab3-worksheet",
                 "resources",
-                "teaching-guide",
-                "grading-rubric",
-                "common-mistakes",
+                "lab1-worksheet",
+                "lab2-worksheet",
                 "transfer",
             ):
                 page.goto(self.url + name + ".html")
@@ -102,8 +101,15 @@ class Browser(unittest.TestCase):
                 )
                 expect(page.locator("main h1")).to_have_count(1)
             page.goto(self.url + "resources.html")
-            page.get_by_text("參考解答", exact=True).first.click()
-            expect(page.locator('a[href$="-solution.zip"]').first).to_be_visible()
+            expect(page.locator('a[href$=".zip"]')).to_have_count(3)
+            expect(page.locator('a[href$="-solution.zip"]')).to_have_count(0)
+            for path in (
+                "teaching-guide.html",
+                "grading-rubric.html",
+                "common-mistakes.html",
+                *(f"downloads/lab{n}-solution.zip" for n in (1, 2, 3)),
+            ):
+                self.assertEqual(page.request.get(self.url + path).status, 404, path)
             page.goto(self.url)
             page.locator("[data-lab]").last.click()
             self.assertTrue(page.url.endswith("lab3.html"))

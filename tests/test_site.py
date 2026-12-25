@@ -30,25 +30,39 @@ class StaticSite(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "dist"
             subprocess.run([sys.executable, "-m", "website.build", "--out", str(dest)], check=True)
-            self.assertEqual(len(list(dest.rglob("*.zip"))), 6)
+            self.assertEqual(
+                {p.name for p in dest.rglob("*.html")},
+                {
+                    "index.html",
+                    "resources.html",
+                    "syllabus.html",
+                    "prerequisites.html",
+                    "transfer.html",
+                    *(f"lab{n}{suffix}.html" for n in (1, 2, 3) for suffix in ("", "-worksheet")),
+                },
+            )
+            self.assertEqual(
+                {p.name for p in (dest / "downloads").iterdir()},
+                {f"lab{n}{suffix}" for n in (1, 2, 3) for suffix in (".zip", "-worksheet.md")},
+            )
+            self.assertEqual(len(list(dest.rglob("*.zip"))), 3)
             for n in (1, 2, 3):
                 guide = (dest / f"lab{n}.html").read_text()
                 self.assertIn("學習目標", guide)
                 self.assertIn("tests/smoke-test.sh", guide)
                 self.assertIn('id="task-6"', guide)
                 self.assertNotIn("-solution.zip", guide)
-                for suffix, args in [("", ()), ("-solution", ("--solution",))]:
-                    stem = f"lab{n}{suffix}"
-                    root = Path(tmp) / stem
-                    export(n, root, *args)
-                    expected = {
-                        f"{stem}/" + str(p.relative_to(root)): p.read_bytes()
-                        for p in root.rglob("*")
-                        if p.is_file()
-                    }
-                    with zipfile.ZipFile(dest / "downloads" / (stem + ".zip")) as z:
-                        self.assertIsNone(z.testzip())
-                        self.assertEqual({name: z.read(name) for name in z.namelist()}, expected)
+                stem = f"lab{n}"
+                root = Path(tmp) / stem
+                export(n, root)
+                expected = {
+                    f"{stem}/" + str(p.relative_to(root)): p.read_bytes()
+                    for p in root.rglob("*")
+                    if p.is_file()
+                }
+                with zipfile.ZipFile(dest / "downloads" / (stem + ".zip")) as z:
+                    self.assertIsNone(z.testzip())
+                    self.assertEqual({name: z.read(name) for name in z.namelist()}, expected)
             self.assertFalse(list(dest.rglob(".env")))
             self.assertFalse(list(dest.rglob("*.py")))
 
@@ -74,3 +88,26 @@ class StaticSite(unittest.TestCase):
                         )
                         with self.assertRaises(ValueError):
                             build.read_labs()
+
+    def test_student_rebuild_and_readme(self):
+        from website.build import build
+
+        readme = Path("README.md").read_text()
+        for name in ("teaching-guide", "common-mistakes", "grading-rubric"):
+            self.assertIn(f"(instructor/{name}.md)", readme)
+        for n in (1, 2, 3):
+            self.assertIn(f"(solutions/lab0{n}/README.md)", readme)
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "dist"
+            build(dest)
+            old = [dest / "teaching-guide.html", dest / "downloads/lab1-solution.zip"]
+            for path in old:
+                path.write_text("previous output")
+            build(dest)
+            for path in old:
+                self.assertFalse(path.exists())
+            unknown = dest / "notes.txt"
+            unknown.write_text("keep")
+            with self.assertRaises(ValueError):
+                build(dest)
+            self.assertEqual(unknown.read_text(), "keep")

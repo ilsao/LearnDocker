@@ -120,7 +120,6 @@ td { border-top:1px solid var(--line) }
 .next { margin-top:32px }
 .resources { max-width:760px; padding:48px 0 80px }
 .resources li { margin-bottom:14px }
-.resources details { border-top:1px solid var(--line); padding-top:20px; margin-top:36px }
 summary { font-size:18px; font-weight:650 }
 @media(max-width:1050px) {
   .wrap { width:91% }

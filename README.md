@@ -21,11 +21,19 @@ cd work/lab1
 
 從 GUIDE.md 開始，填 worksheet.md。直接在倉庫的 starter/ 內操作會缺少共用檔案。工作區預設從 Git 排除，繳交前將要求的檔案另存到自己的 repository，檢查敏感資料。
 
-## 教學與對照
+## 教師教材與參考解答
 
 [教師指南](instructor/teaching-guide.md) · [評分規準](instructor/grading-rubric.md) · [常見錯誤](instructor/common-mistakes.md)
 
-先完成自己的設計，再從 repo 根目錄執行 `sh scripts/prepare.sh 3 work/review3 --solution` 取得對照。可換編號，必須另選新目錄。solutions/ 僅保存差異，勿直接在那裡執行 Compose。
+學生網站保留[遷移題](transfer.md)，不發布教師教材與解答。公開倉庫仍可直接查閱這些檔案。授課時可只發網站或當次的起始包。
+
+| 參考解答 | 在倉庫根目錄產生完整對照工作區 |
+| --- | --- |
+| [Lab 1 容器基礎](solutions/lab01/README.md) | `sh scripts/prepare.sh 1 work/review1 --solution` |
+| [Lab 2 多容器架構](solutions/lab02/README.md) | `sh scripts/prepare.sh 2 work/review2 --solution` |
+| [Lab 3 可靠部署](solutions/lab03/README.md) | `sh scripts/prepare.sh 3 work/review3 --solution` |
+
+每次選用新目錄，再依該目錄的 README.md 操作。solutions/ 僅保存差異，勿直接在那裡執行 Compose。
 
 ## 網站與維護
 

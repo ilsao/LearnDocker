@@ -102,3 +102,7 @@ Fresh review identified a range-check blind spot. Three two-commit reproductions
 ## Review corrections — course navigation
 
 Reproduced both missing-heading regressions by turning a milestone and an ordinary section into paragraph text. The build now checks actual Markdown heading tokens, order, nesting and count before creating links or downloads. `.venv/bin/python -m unittest tests.test_site -q` passed three tests including both negative inputs. The 14-page build passed again.
+
+## Review corrections — manual resource ownership
+
+The new second-workspace test confirmed that recreate succeeded against another lab using the same LD_PROJECT. Now each successful manual up creates a random local marker excluded from distribution and version control. Recreate and down require a matching per-run label. `.venv/bin/python -m unittest tests.integration.DockerLab.test_lab2_cli_before_compose -v` passed (3.626 s), including a competing workspace's up, recreate and down attempts, same-note checks and normal owner replacement. Only temporary fixture data was used.

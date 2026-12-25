@@ -8,10 +8,18 @@ db=$project-db
 net=$project-net
 vol=$project-data
 image=$project-api:local
-label="org.learndocker.manual=$project"
+marker=.ld-owner-$project
+
+load_owner() {
+  [ -f "$marker" ] && [ ! -L "$marker" ] || { echo 'Missing workspace marker' >&2; exit 1; }
+  owner=$(cat "$marker")
+  case $owner in ''|*[!0-9a-f]*) echo 'Invalid workspace marker' >&2; exit 1 ;; esac
+  [ "${#owner}" = 32 ] || exit 1
+  label="org.learndocker.manual=$owner"
+}
 
 owned() {
-  docker "$1" inspect "$2" --format "$3" 2>/dev/null | grep -Fxq "$project"
+  docker "$1" inspect "$2" --format "$3" 2>/dev/null | grep -Fxq "$owner"
 }
 owned_container() {
   owned container "$1" '{{index .Config.Labels "org.learndocker.manual"}}'
@@ -30,16 +38,21 @@ case ${1-} in
     export DB_PASSWORD POSTGRES_PASSWORD="$DB_PASSWORD"
     ;;
   down)
+    [ -e "$marker" ] || { echo 'No local manual deployment to remove.' >&2; exit 0; }
+    load_owner
+    docker info >/dev/null
     for name in "$api" "$db"; do
       if owned_container "$name"; then docker rm -f "$name"; fi
     done
     if owned network "$net" '{{index .Labels "org.learndocker.manual"}}'; then docker network rm "$net"; fi
     if owned volume "$vol" '{{index .Labels "org.learndocker.manual"}}'; then docker volume rm "$vol"; fi
     if owned image "$image" '{{index .Config.Labels "org.learndocker.manual"}}'; then docker image rm "$image"; fi
+    rm "$marker"
     exit 0 ;;
   *) echo "Usage: sh scripts/manual.sh up|recreate|down" >&2; exit 2 ;;
 esac
 if [ "$1" = recreate ]; then
+  load_owner
   owned_container "$db" && owned volume "$vol" '{{index .Labels "org.learndocker.manual"}}' || exit 1
   docker stop "$db"
   docker rm "$db"
@@ -52,6 +65,8 @@ for pair in "container $api" "container $db" "network $net" "volume $vol" "image
     exit 1
   fi
 done
+(umask 077; set -C; openssl rand -hex 16 > "$marker")
+load_owner
 docker network create --label "$label" "$net"
 docker volume create --label "$label" "$vol"
 start_db

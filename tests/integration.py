@@ -359,6 +359,16 @@ class DockerLab(unittest.TestCase):
         self.run_cmd(*script, "up", timeout=360)
         self.request("/ready", wait=30)
         self.request("/notes/manual", content="original")
+        other = self.root.parent / "other"
+        export(2, other, "--solution")
+        (other / ".env").write_text("DB_PASSWORD=other-fixture\n")
+        for action in ("up", "recreate", "down"):
+            attempt = subprocess.run(
+                [*script, action], cwd=other, env=self.env, capture_output=True, timeout=30
+            )
+            if action != "down":
+                self.assertNotEqual(attempt.returncode, 0, action)
+            self.assertEqual(self.request("/notes/manual")["content"], "original")
         self.run_cmd(*script, "recreate")
         self.request("/ready", wait=30)
         self.assertEqual(self.request("/notes/manual")["content"], "original")

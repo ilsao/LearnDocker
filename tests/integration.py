@@ -75,6 +75,24 @@ class DockerLab(unittest.TestCase):
     def compose(self, *args, **options):
         return self.run_cmd("docker", "compose", *args, **options)
 
+    def remove_superseded_images(self):
+        # Rebuilding in deploy mode moves the Compose tag, so down --rmi
+        # local only sees the last build. Never prune a shared daemon.
+        query = (
+            "docker",
+            "image",
+            "ls",
+            "-q",
+            "--no-trunc",
+            "--filter",
+            "dangling=true",
+            "--filter",
+            f"label=com.docker.compose.project={self.name}",
+        )
+        for image in set(self.run_cmd(*query).splitlines()):
+            self.run_cmd("docker", "image", "rm", image)
+        self.assertEqual(self.run_cmd(*query), "")
+
     def stack(self, lab):
         export(lab, self.root, "--solution")
         if lab == 2:
@@ -83,6 +101,7 @@ class DockerLab(unittest.TestCase):
             (self.root / "secrets").mkdir()
             (self.root / "secrets/db_password").write_text(self.password + "\n")
         self.compose("config", "-q")
+        self.addCleanup(self.remove_superseded_images)
         self.addCleanup(self.compose, "down", "-v", "--rmi", "local", "--remove-orphans")
         self.compose("up", "-d", "--build", "--wait", "--wait-timeout", "90", timeout=360)
         self.run_cmd("sh", "tests/smoke-test.sh", self.url)

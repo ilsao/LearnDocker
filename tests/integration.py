@@ -84,7 +84,8 @@ class DockerLab(unittest.TestCase):
                 with self.client.open(req, timeout=6) as response:
                     code, body = response.status, response.read()
             except HTTPError as error:
-                code, body = error.code, error.read()
+                with error:
+                    code, body = error.code, error.read()
             except OSError:
                 code, body = 0, b""
             if code == status or time.monotonic() >= deadline:
@@ -399,3 +400,134 @@ class DockerLab(unittest.TestCase):
                 self.assertIsNotNone(step, log[-1200:])
                 hits.append(f"{step[1]} CACHED" in log)
             self.assertEqual(tuple(hits), expected, scenario)
+
+    def test_lab2_storage_matrix(self):
+        """COURSE-4. Check independent layers, shared volume, bind and masking."""
+        self.root.mkdir()
+        data = self.root / "bind"
+        data.mkdir()
+        self.run_cmd("docker", "volume", "create", self.name)
+        self.addCleanup(self.run_cmd, "docker", "volume", "rm", self.name)
+        for i, location in enumerate(("", self.name, str(data))):
+            flags = ["-v", location + ":/data"] if location else []
+
+            def start(name, flags=flags):
+                cid = self.run_cmd(
+                    "docker",
+                    "run",
+                    "--memory=128m",
+                    "--cpus=0.5",
+                    "--network",
+                    "none",
+                    "-d",
+                    "--name",
+                    name,
+                    *flags,
+                    "ubuntu:24.04",
+                    "sleep",
+                    "infinity",
+                )
+                self.addCleanup(self.run_cmd, "docker", "rm", "-f", cid, check=False)
+                return cid
+
+            def execute(cid, cmd):
+                return self.run_cmd("docker", "exec", cid, "sh", "-c", cmd)
+
+            first = start(self.name + str(i))
+            execute(first, "mkdir -p /data && echo first > /data/test.txt")
+            self.run_cmd("docker", "stop", first)
+            self.run_cmd("docker", "start", first)
+            self.assertEqual(execute(first, "cat /data/test.txt"), "first")
+            self.run_cmd("docker", "rm", "-f", first)
+            new = start(self.name + str(i))
+            check = "if test -f /data/test.txt; then cat /data/test.txt; else echo none; fi"
+            self.assertEqual(execute(new, check), "first" if location else "none")
+            peer = start(self.name + str(i) + "-peer")
+            execute(peer, "mkdir -p /data && echo second > /data/test.txt")
+            self.assertEqual(execute(new, check), "second" if location else "none")
+        self.assertEqual((data / "test.txt").read_text(), "second\n")
+        empty = self.root / "empty"
+        empty.mkdir()
+        cmd = ["docker", "run", "--rm", "--network", "none", "--memory=128m", "--cpus=0.5"]
+        self.run_cmd(
+            *cmd,
+            "-v",
+            f"{empty}:/usr/share/doc:ro",
+            "ubuntu:24.04",
+            "sh",
+            "-c",
+            'test -z "$(ls /usr/share/doc)" && ! touch /usr/share/doc/check',
+        )
+        self.run_cmd(*cmd, "ubuntu:24.04", "sh", "-c", 'test -n "$(ls /usr/share/doc)"')
+
+    def test_lab2_network_controls(self):
+        """COURSE-4. DNS and direct IP before and after joining a second bridge."""
+        self.root.mkdir()
+
+        def docker(*args, **kw):
+            return self.run_cmd("docker", *args, **kw)
+
+        a, b, web, client = [self.name + x for x in ("-a", "-b", "-web", "-client")]
+        for net in (a, b):
+            docker("network", "create", *(["--internal"] if net == b else []), net)
+            self.addCleanup(docker, "network", "rm", net)
+        common = ["run", "-d", "--cpus=0.5", "--memory=128m"]
+        docker(*common, "--network", a, "--name", web, "nginx:1.29.6-alpine")
+        self.addCleanup(docker, "rm", "-f", web)
+        ip = docker(
+            "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", web
+        )
+        for network in (a, b):
+            name = client + network[-1]
+            docker(
+                *common,
+                "--network",
+                network,
+                "--name",
+                name,
+                "--entrypoint",
+                "sleep",
+                "curlimages/curl:8.18.0",
+                "3600",
+            )
+            self.addCleanup(docker, "rm", "-f", name)
+            for target in (web, ip):
+                result = docker(
+                    "exec",
+                    name,
+                    "curl",
+                    "--noproxy",
+                    "*",
+                    "-fsSI",
+                    "--max-time",
+                    "3",
+                    "http://" + target,
+                    check=False,
+                )
+                self.assertEqual(result.returncode == 0, network == a, (target, result.stderr))
+        docker("network", "connect", a, client + "b")
+        for target in (web, ip):
+            docker(
+                "exec",
+                client + "b",
+                "curl",
+                "--noproxy",
+                "*",
+                "-fsSI",
+                "--max-time",
+                "3",
+                "http://" + target,
+            )
+        self.request("/", 0)
+        docker("rm", "-f", web)
+        docker(
+            *common,
+            "--network",
+            a,
+            "--name",
+            web,
+            "-p",
+            "127.0.0.1:" + self.port + ":80",
+            "nginx:1.29.6-alpine",
+        )
+        self.assertIn(b"nginx", self.request("/", wait=10))

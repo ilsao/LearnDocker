@@ -9,3 +9,4 @@ backups/
 __pycache__/
 .DS_Store
 bind-data/
+.practice-secret

@@ -31,3 +31,7 @@ Reviewed APP-1..6, ARCH-2..4, COURSE-2..6 and CHECK-2 against the tests before i
 ## Starter applications
 
 `.venv/bin/python -m unittest tests.test_application -v` passed three tests. Ruff check and format check passed. `docker build` of the Lab 2 API installed all eleven pinned runtime packages (uv pip compile for Linux 3.13) and the temporary image tag was removed. The supplied Flask 3.1.2 starter is preserved. Use a new bounded connection per request for observable failure recovery and parameterized SQL. The same-origin frontend accepts simple key identifiers and keeps note values as text. Browser and stack tests depend on the reference deployment below.
+
+## Curriculum baseline
+
+`.venv/bin/python -m unittest tests.test_course` initially failed on the missing overview and all three missing guides. Before authoring, froze checks for the nine sections, 18 ordered time boxes, worksheet evidence, 14 capstone requirements, 13 checks and grading weights (COURSE-1..6).

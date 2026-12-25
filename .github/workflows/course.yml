@@ -1,5 +1,13 @@
-name: Validate LearnDocker
-on: [push, pull_request]
+name: Validate and publish LearnDocker
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: learndocker-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
@@ -30,3 +38,23 @@ jobs:
       - run: uv run --locked playwright install --with-deps chromium --only-shell
       - run: make browser
       - run: make integration
+      - name: Upload student site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: course
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -137,3 +137,28 @@ class Policy(unittest.TestCase):
                 error = self.policy("range", base, "HEAD", ok=False)
                 self.assertIn(name, error)
                 self.assertNotIn("hidden-fixture", error)
+
+    def test_pages_deploy_gate(self):
+        """CHECK-5. Main pushes publish validated output, PRs cannot deploy."""
+        workflow = Path(".github/workflows/course.yml").read_text()
+        self.assertIn("  push:\n    branches: [main]", workflow)
+        self.assertIn("  pull_request:", workflow)
+        checks, deploy = workflow.split("\n  deploy:\n")
+        condition = "if: github.event_name == 'push' && github.ref == 'refs/heads/main'"
+        self.assertIn(condition, checks)
+        self.assertLess(
+            checks.index("make integration"), checks.index("actions/upload-pages-artifact@")
+        )
+        self.assertIn("path: dist", checks)
+        self.assertNotIn(": write", checks)
+        for item in (
+            condition,
+            "needs: course",
+            "pages: write",
+            "id-token: write",
+            "name: github-pages",
+            "actions/deploy-pages@",
+            "outputs.page_url",
+        ):
+            self.assertIn(item, deploy)
+        self.assertNotIn("actions/checkout", deploy)

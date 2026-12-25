@@ -11,7 +11,7 @@ Maintain the three-part Docker and Compose course and its Traditional Chinese we
 
 ## Verification and delivery
 
-- Read the [setup guide](README.md). Use `make hooks` once per clone for staged-file and commit checks. The [workflow](.github/workflows/course.yml) repeats policy checks and runs the suites below.
+- Read the [setup guide](README.md). Use `make hooks` once per clone for staged-file and commit checks. The [workflow](.github/workflows/course.yml) runs the checks below and publishes student-only dist/ after successful main pushes. Keep teaching resources and solution links in README.
 - `make check` validates the checkout, tests, static build, downloads and links. `make browser` runs Chromium. `make integration` exercises isolated Docker workflows. Replay affected learner steps including failures and cleanup. Rerun after refactoring.
 - Review staged diffs and commit each coherent tested unit promptly with an imperative English subject. Never amend, rewrite history or push without explicit permission. Have a fresh agent review specs, tests and changes. Obtain human review before merging.
 - Reconcile this guide, decision record, diff and actual behavior. Report commands and results, deviations, skipped checks, unresolved decisions, commit hashes and messages, and remaining changes.

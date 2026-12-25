@@ -11,3 +11,9 @@ WEB-2 tests first failed on the former six ZIPs and missing README links. The br
 ## Existing deployment test failure
 
 [Hosted run 51779987445](https://github.com/ilsao/LearnDocker/actions/runs/51779987445) passed 12 Docker tests but returned 404 instead of 200 on /api/probe-deploy after an implicit rebuild and update. The trace does not identify which image or container was running. Keep the original negative and positive HTTP assertions, explicitly build and replace only the API, check both IDs change and compare the deployed source. This preserves APP-4 and COURSE-5 and avoids a silent stale deployment. The targeted Docker test `tests.integration.DockerLab.test_lab3_gateway_browser_and_recovery` passed locally in 61.109 s. A subsequent hosted run is required to confirm behavior on Ubuntu.
+
+## Workflow and delivery
+
+CHECK-5 initially failed because the validation-only workflow had no main filter or deployment. The workflow now serializes main runs, validates PRs, and restricts upload and deployment to main pushes. Only the deploy job can write Pages or request an OIDC token. Verified action inputs and page_url against the pinned action.yml files. Set [Pages build_type](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-site) to workflow. A second GET confirmed workflow, https://ilsao.github.io/LearnDocker/ and no deployment yet.
+
+`go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 .github/workflows/course.yml` exited 0. `make check && make browser` passed 17 tests and 4 Chromium journeys. Replayed the two affected Docker tests above, not all 13. No test containers, networks or volumes remained. OrbStack returned to Stopped. Independent review confirmed student-only output and identified the CHECK-3 wording, now clarified. Reviewed scope, staged changes and validation against the user request. No push, merge or hosted publication performed. Human merge review and the first hosted run are outstanding.

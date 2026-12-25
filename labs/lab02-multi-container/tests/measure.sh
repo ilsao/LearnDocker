@@ -28,7 +28,7 @@ port=${port:-8080}
 case $port in *[!0-9]*) exit 2 ;; esac
 echo 'condition,trial,db_start,sql_ok,api_start,ready_ok,saw_503'
 for trial in 1 2 3; do
-  db= sql= api= ready= outage=no
+  db='' sql='' api='' ready='' outage=no
   start=$(date +%s)
   dc up -d --no-build >"$log" 2>&1 &
   pid=$!

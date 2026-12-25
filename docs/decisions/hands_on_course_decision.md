@@ -118,3 +118,9 @@ Listed the complete tests/ directory for each submission so the HTTP and Notes h
 ## Fault coverage
 
 Extended the experiments after review to exercise the written diagnosis tasks. `.venv/bin/python -m unittest tests.integration.DockerLab.test_lab1_faults tests.integration.DockerLab.test_lab2_faults -v` passed in 15.463 s. Verified internal HTTP versus external publishing, unchanged image after host edit, distinct startup path and missing module errors, localhost and password failures, disconnected networking, incorrect health port and a misplaced new volume via actual Docker mounts. The control row remained unchanged. Port conflict is covered separately. These fixtures probe consequences without changing learner files or shared images.
+
+## Shell and browser audit
+
+ShellCheck identified implicit prefix sharing between sourced scripts and ambiguous empty assignments. Expose check_notes with an explicit route prefix and quote the timing fields. ShellCheck 0.11.0.1 is locked for maintainers and runs at warning level alongside sh -n in `make check`. That target passed 15 cases, including the new history and heading regressions. The fresh reviewer rechecked all five areas through 3897f55 and found no remaining material issue.
+
+With Playwright's Chromium and WebKit, visited 14 pages each at 320, 390, 768, 1024 and 1440 px on 127.0.0.1:4173. All 140 page-width checks passed without horizontal overflow, failed images or page errors. Both engines completed all 18 controls and reached transfer.html. `make serve PORT=4174` served the title and a lab3.zip identical to the generated file (curl and cmp). Stopped that test server and verified no listener on 4174. The main preview remains on 4173.

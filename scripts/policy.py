@@ -93,6 +93,7 @@ def checkout() -> None:
     for name in files:
         if name.endswith(".sh") or name.startswith(".githooks/"):
             subprocess.run(["sh", "-n", "./" + name], check=True)
+            subprocess.run(["shellcheck", "-s", "sh", "-S", "warning", "./" + name], check=True)
 
 
 def history(before: str, after: str) -> None:

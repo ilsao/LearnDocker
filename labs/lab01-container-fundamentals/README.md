@@ -14,7 +14,7 @@
 
 120 分鐘。先完成環境檢查。從本站下載 Lab 1 起始包並解壓，或在 repo 根目錄執行 `sh scripts/prepare.sh 1 work/lab1`。以下所有 Host 指令都在工作區根目錄執行，應看見 app.py、requirements.txt、worksheet.md 和 tests/。開兩個終端機，在兩邊都切到這個目錄。先複製 `worksheet.md` 為 `observations.md`，把故障段落另存 `fault-report.md`。
 
-使用本機 Linux containers、預設隔離、空的 8080–8082。以 `docker ps -a` 和 `docker image ls` 確認 lab1 開頭的名稱與 docker-lab1 標籤可用。已有同名資源就換前綴，記下對應。全程不使用 Compose。
+使用本機 Linux containers、預設隔離、空的 8080–8083。以 `docker ps -a` 和 `docker image ls` 確認 lab1 開頭的名稱與 docker-lab1 標籤可用。已有同名資源就換前綴，記下對應。全程不使用 Compose。
 
 ## 背景
 
@@ -151,7 +151,7 @@ docker history docker-lab1:ordered
 
 在工作區重跑 Task 3 的三個 smoke tests。測試用獨立、無網路的 Python 容器解析 JSON，無須 Host Python。再確認兩份 Dockerfile 均能建置、四類實驗有原始證據、五個故障都有修復後的重測。
 
-**清理**　保存觀察後，只對自己建立的名稱執行以下命令。略過未建立的名稱，另移除自建的測試標籤。Lab 2 會提供擴充後的程式，不需要保留運行中的容器。
+**清理**　保存觀察後，只對自己建立的名稱執行以下命令。略過未建立的名稱，另移除 lab1-fault 與自建的測試標籤。Lab 2 會提供擴充後的程式，不需要保留運行中的容器。
 
 ```sh
 docker rm -f lab1 lab1-peer lab1-limited lab1-app lab1-a lab1-b
@@ -160,7 +160,7 @@ docker image rm docker-lab1:v1 docker-lab1:naive docker-lab1:ordered
 
 ## 交付成果
 
-交 app.py、requirements.txt、Dockerfile、Dockerfile.naive、.dockerignore、observations.md 與 fault-report.md。附 Task 3 的三組 HTTP 結果和 .Image，保留原始預測。
+交 app.py、requirements.txt、Dockerfile、Dockerfile.naive、.dockerignore、observations.md、fault-report.md 與完整的 tests/ 目錄。附 Task 3 的三組 HTTP 結果和 .Image，保留原始預測。
 
 ## 參考資料
 

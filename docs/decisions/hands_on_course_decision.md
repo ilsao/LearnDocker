@@ -110,3 +110,7 @@ The new second-workspace test confirmed that recreate succeeded against another 
 ## Review corrections — failed publishing
 
 First full `make integration` passed ten tests in 270.055 s. Review identified a possible leak between container creation and a failed port bind. A new failing-start fixture first failed on the missing helper. Lab 1 and transfer tests now create named containers, register exact-ID cleanup before start and remove the failed container immediately. `.venv/bin/python -m unittest tests.integration.DockerLab.test_failed_publish_cleanup tests.integration.DockerLab.test_transfer -v` passed both in 3.501 s. Verified the original port owner stayed running.
+
+## Review corrections — handoff
+
+Listed the complete tests/ directory for each submission so the HTTP and Notes helpers travel with smoke-test.sh. Included 8083 in Lab 1 prerequisites and fault-container cleanup. Chained the Lab 3 initial secret creation, permission setting and startup with &&. A temporary existing secret fixture verified a nonzero exit and unchanged value and mode 0600. `.venv/bin/python -m unittest tests.test_course tests.test_workspace -q` passed four cases. The independent review covered the user plan, approved specs, code and tests through 666b0a8. All five reported areas have corresponding corrections above.

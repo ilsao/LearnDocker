@@ -6,11 +6,11 @@
 
 ```sh
 export COMPOSE_PROJECT_NAME=ldcap
-mkdir -m 700 secrets
-(umask 077; set -C; openssl rand -hex 32 > secrets/db_password)
-chmod 444 secrets/db_password
-docker compose up -d --build --wait
-sh tests/acceptance.sh
+mkdir -m 700 secrets &&
+  (umask 077; set -C; openssl rand -hex 32 > secrets/db_password) &&
+  chmod 444 secrets/db_password &&
+  docker compose up -d --build --wait &&
+  sh tests/acceptance.sh
 ```
 
 只有第一次建立秘密。父目錄 700 限制主機其他一般使用者穿越。檔案 444 使容器內非 root 的應用與 DB 能讀取唯讀掛載。請確保檔案留在受保護目錄，Linux bind mount 的權限取決於主機檔案。這不是加密。既有卷要沿用原密碼，改檔不會變更 DB 角色密碼。遺失時先用可信備份復原，禁止直接刪卷。此單機教材的應用沿用初始化角色，權限高，未設身分驗證、TLS 或外部秘密管理，不適合公網。

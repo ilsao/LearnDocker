@@ -133,7 +133,7 @@ Gateway 只連 frontend，DB 只連 backend，API 跨兩者。需有實際網路
 
 ## 交付成果
 
-交 frontend/、api/、postgres/init.sql、nginx/nginx.conf、所需 Dockerfile、三份 Compose 檔、各 build context 的 .dockerignore、.gitignore、tests/smoke-test.sh、scripts/backup.sh、scripts/restore.sh、README.md、experiment-report.md。附交接紀錄、風險與限制。此範圍是單機部署，沒有涵蓋多主機高可用性。
+交 frontend/、api/、postgres/init.sql、nginx/nginx.conf、所需 Dockerfile、三份 Compose 檔、各 build context 的 .dockerignore、.gitignore、完整的 tests/ 目錄（含 smoke-test.sh、http.sh、notes.sh 和新增的測試）、scripts/backup.sh、scripts/restore.sh、README.md、experiment-report.md。附交接紀錄、風險與限制。此範圍是單機部署，沒有涵蓋多主機高可用性。
 
 ## 參考資料
 

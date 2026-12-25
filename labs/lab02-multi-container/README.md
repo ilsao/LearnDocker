@@ -210,7 +210,7 @@ sh tests/smoke-test.sh
 
 ## 交付成果
 
-保留 api/、db/init.sql、compose.yaml、.env.example，附 manual-deployment.md、experiments.md、兩份 CSV 與 fault-report.md。移除所有憑證與完整 inspect 輸出。每個故障要有可反駁的假設與驗證，不只給修好後的 YAML。
+保留 api/、db/init.sql、compose.yaml、.env.example 和完整的 tests/ 目錄，附 manual-deployment.md、experiments.md、兩份 CSV 與 fault-report.md。移除所有憑證與完整 inspect 輸出。每個故障要有可反駁的假設與驗證，不只給修好後的 YAML。
 
 ## 參考資料
 

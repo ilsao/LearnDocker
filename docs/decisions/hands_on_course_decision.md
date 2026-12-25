@@ -59,3 +59,24 @@ Use a dedicated frontend build context to avoid sending secrets. Both builds are
 ## Teaching package
 
 Added prerequisites, syllabus, instructor guidance, 100-point rubric and a separate 20-minute transfer challenge. `.venv/bin/python -m unittest discover -q` passed 7 tests. The transfer test extracted the exact student code, observed live 200 while writes failed on read-only storage, then 204 and correct data after replacement on writable storage (2.089 s). Verified Docker context template and Compose wait flags locally. No timed learner cohort or independent human handoff was available. The estimate excludes setup and extra practice, and a brief transfer exercise cannot certify production competence.
+
+## Website design review before implementation
+
+Palette: ink #102845, link and action #075DE3, pale sky #EDF6FF, harbor #81BCF6, signal yellow #FFBE34, paper #FFFFFF. Use a heavy sans display face (Avenir Next / Arial), PingFang TC or system sans for reading, and system monospace for commands. A chronological left rail remains visible beside long tasks on wide screens and collapses on phones.
+
+```text
+Brand         overview   syllabus   resources             progress
+Course hours and scope                 hand-drawn container ship
+Docker & Docker Compose                cargo and dock cranes
+Start    Environment
+Three sequential labs with individual illustrations and progress
+
+Lab index     |  Lesson, ZIP, worksheet
+Task anchors  |  experiment / code / evidence / self-check
+```
+
+Chose a port scene and three related instructional diagrams over a generic terminal screenshot. Keep the illustration in the introduction, use a quiet reading surface for experiments. Left-align task text, retain desktop context on small screens via scrollable tables and local anchors. No registration, analytics, CDN or automated grading of personal answers.
+
+## Website baseline
+
+Before implementation, `.venv/bin/python -m unittest tests.test_site` failed twice on missing website.build. `.venv/bin/python -m unittest tests.browser -v` had two failures and one error because the built pages, headings and controls did not exist. Frozen WEB-1..5 checks cover non-root hosting, constrained ZIP contents, safe rendering, invalid links, keyboard-accessible inputs, progress fallback, no-script reading, clipboard, mobile and desktop navigation.

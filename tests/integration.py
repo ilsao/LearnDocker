@@ -663,3 +663,115 @@ class DockerLab(unittest.TestCase):
         self.assertEqual(
             self.run_cmd("docker", "inspect", "-f", "{{.State.Running}}", original), "true"
         )
+
+    def test_lab1_faults(self):
+        """COURSE-3. Isolate startup, dependency, binding and stale-source symptoms."""
+        export(1, self.root, "--solution")
+        self.run_cmd("docker", "build", "-t", self.name, ".", timeout=360)
+        self.addCleanup(self.run_cmd, "docker", "image", "rm", self.name)
+        bounded = ["--cpus=0.5", "--memory=128m"]
+        # The host source changes while both containers still run the built copy.
+        source = self.root / "app.py"
+        source.write_text(source.read_text().replace("Hello Docker", "changed"))
+        request = "from urllib.request import urlopen; print(urlopen('http://127.0.0.1:8000/',timeout=2).read())"
+        bound = self.start_fixture(
+            "loopback",
+            *bounded,
+            "-p",
+            f"127.0.0.1:{self.port}:8000",
+            self.name,
+            "python",
+            "-c",
+            "from app import app; app.run(host='127.0.0.1',port=8000)",
+        )
+        for _ in range(12):
+            result = self.run_cmd("docker", "exec", bound, "python", "-c", request, check=False)
+            if result.returncode == 0:
+                break
+            time.sleep(0.25)
+        self.assertIn("Hello Docker", result.stdout)
+        self.request("/live", 0)
+        self.run_cmd("docker", "rm", "-f", bound)
+        good = self.start_fixture(
+            "working", *bounded, "-p", f"127.0.0.1:{self.port}:8000", self.name
+        )
+        self.request("/live", wait=15)
+        self.assertEqual(json.loads(self.request("/"))["message"], "Hello Docker")
+        for command, evidence in [
+            (["python", "missing.py"], "can't open file"),
+            (
+                ["sh", "-c", "python -m pip uninstall -y Flask && exec python app.py"],
+                "No module named 'flask'",
+            ),
+        ]:
+            result = self.run_cmd(
+                "docker",
+                "run",
+                "--rm",
+                "--network",
+                "none",
+                *bounded,
+                self.name,
+                *command,
+                check=False,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(evidence, result.stderr)
+        self.assertEqual(
+            self.run_cmd("docker", "inspect", "-f", "{{.State.Running}}", good), "true"
+        )
+
+    def test_lab2_faults(self):
+        """COURSE-4. Deliberate mistakes must have distinguishable, reproducible evidence."""
+        self.stack(2)
+        self.request("/notes/control", content="keep")
+        api, db = self.info("api"), self.info("db")
+        check = "from app import app; c=app.test_client(); print(c.get('/live').status_code,c.get('/ready').status_code)"
+        for option in ("DB_HOST=localhost", "DB_PASSWORD=deliberately-wrong"):
+            self.assertEqual(
+                self.compose("exec", "-T", "-e", option, "api", "python", "-c", check), "200 503"
+            )
+        self.assertEqual(
+            self.run_cmd(
+                "docker",
+                "run",
+                "--rm",
+                "--network",
+                "none",
+                "--cpus=0.5",
+                "--memory=128m",
+                "-e",
+                "DB_PASSWORD=fixture",
+                api["Image"],
+                "python",
+                "-c",
+                check,
+            ),
+            "200 503",
+        )
+        wrong = self.compose(
+            "exec", "-T", "db", "pg_isready", "-h", "127.0.0.1", "-p", "5433", check=False
+        )
+        self.assertEqual(wrong.returncode, 2)
+        self.compose("exec", "-T", "db", "pg_isready", "-h", "127.0.0.1", "-p", "5432")
+        # Inspect mount destinations on a new DB fixture. Never reattach the live volume.
+        vol = self.name + "-misplaced"
+        self.run_cmd("docker", "volume", "create", vol)
+        self.addCleanup(self.run_cmd, "docker", "volume", "rm", vol)
+        probe = self.run_cmd(
+            "docker",
+            "create",
+            "--network",
+            "none",
+            "--memory=384m",
+            "--cpus=1",
+            "-v",
+            vol + ":/wrong",
+            db["Image"],
+        )
+        self.addCleanup(self.run_cmd, "docker", "rm", "-fv", probe)
+        info = json.loads(self.run_cmd("docker", "inspect", probe))[0]
+        mounts = {m["Destination"]: m["Name"] for m in info["Mounts"]}
+        self.assertEqual(mounts["/wrong"], vol)
+        self.assertNotEqual(mounts["/var/lib/postgresql/data"], vol)
+        self.assertEqual(self.request("/notes/control")["content"], "keep")

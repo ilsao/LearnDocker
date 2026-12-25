@@ -114,3 +114,7 @@ First full `make integration` passed ten tests in 270.055 s. Review identified a
 ## Review corrections — handoff
 
 Listed the complete tests/ directory for each submission so the HTTP and Notes helpers travel with smoke-test.sh. Included 8083 in Lab 1 prerequisites and fault-container cleanup. Chained the Lab 3 initial secret creation, permission setting and startup with &&. A temporary existing secret fixture verified a nonzero exit and unchanged value and mode 0600. `.venv/bin/python -m unittest tests.test_course tests.test_workspace -q` passed four cases. The independent review covered the user plan, approved specs, code and tests through 666b0a8. All five reported areas have corresponding corrections above.
+
+## Fault coverage
+
+Extended the experiments after review to exercise the written diagnosis tasks. `.venv/bin/python -m unittest tests.integration.DockerLab.test_lab1_faults tests.integration.DockerLab.test_lab2_faults -v` passed in 15.463 s. Verified internal HTTP versus external publishing, unchanged image after host edit, distinct startup path and missing module errors, localhost and password failures, disconnected networking, incorrect health port and a misplaced new volume via actual Docker mounts. The control row remained unchanged. Port conflict is covered separately. These fixtures probe consequences without changing learner files or shared images.

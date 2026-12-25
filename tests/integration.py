@@ -317,3 +317,85 @@ class DockerLab(unittest.TestCase):
                     self.assertGreaterEqual(int(api) - int(db), 9)
                 else:
                     self.assertEqual(outage, "yes")
+
+    def test_lab1_lifecycle(self):
+        """COURSE-3. Observe writable layers before and after replacement."""
+        self.root.mkdir()
+
+        def docker(*args, **kwargs):
+            return self.run_cmd("docker", *args, **kwargs)
+
+        def start(suffix):
+            return docker(
+                "run",
+                "--name",
+                self.name + suffix,
+                "-dit",
+                "--memory=128m",
+                "--cpus=0.5",
+                "--network",
+                "none",
+                "ubuntu:24.04",
+                "bash",
+            )
+
+        original = start("")
+        self.addCleanup(docker, "rm", "-f", self.name)
+        docker("exec", original, "sh", "-c", "echo 'persistent?' > /experiment.txt")
+        self.assertIn("/experiment.txt", docker("diff", original))
+        docker("stop", "-t", "2", original)
+        self.assertNotEqual(docker("exec", original, "true", check=False).returncode, 0)
+        for action in ("start", "restart"):
+            docker(action, original)
+            self.assertEqual(docker("exec", original, "cat", "/experiment.txt"), "persistent?")
+        peer = start("-peer")
+        self.addCleanup(docker, "rm", "-f", peer)
+        docker("exec", peer, "test", "!", "-e", "/experiment.txt")
+        docker("rm", "-f", original)
+        new = start("")
+        self.assertNotEqual(new, original)
+        docker("exec", new, "test", "!", "-e", "/experiment.txt")
+        self.assertEqual(
+            docker("inspect", "-f", "{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}", new),
+            "134217728 500000000",
+        )
+
+    def test_lab1_build_cache(self):
+        """COURSE-3. Compare installation cache hits with a unique baseline."""
+        import re
+
+        export(1, self.root, "--solution")
+        app = self.root / "app.py"
+        deps = self.root / "requirements.txt"
+        source = app.read_text()
+        deps.write_text(deps.read_text() + f"# {self.name}\n")
+        for scenario, expected in [
+            ("cold", (False, False)),
+            ("warm", (True, True)),
+            ("source", (False, True)),
+            ("dependency", (False, False)),
+        ]:
+            app.write_text(source + ("# edit\n" if scenario == "source" else ""))
+            if scenario == "dependency":
+                deps.write_text(deps.read_text() + "colorama==0.4.6\n")
+            hits = []
+            for file in ("Dockerfile.naive", "Dockerfile"):
+                flags = ["--no-cache"] if scenario == "cold" else []
+                result = self.run_cmd(
+                    "docker",
+                    "build",
+                    "--progress=plain",
+                    "--output=type=cacheonly",
+                    *flags,
+                    "-f",
+                    file,
+                    ".",
+                    check=False,
+                    timeout=300,
+                )
+                log = result.stdout + result.stderr
+                self.assertEqual(result.returncode, 0, log[-1200:])
+                step = re.search(r"(?m)^(#\d+) .*RUN python -m pip install", log)
+                self.assertIsNotNone(step, log[-1200:])
+                hits.append(f"{step[1]} CACHED" in log)
+            self.assertEqual(tuple(hits), expected, scenario)

@@ -37,3 +37,9 @@ Reviewed APP-1..6, ARCH-2..4, COURSE-2..6 and CHECK-2 against the tests before i
 `.venv/bin/python -m unittest tests.test_course` initially failed on the missing overview and all three missing guides. Before authoring, froze checks for the nine sections, 18 ordered time boxes, worksheet evidence, 14 capstone requirements, 13 checks and grading weights (COURSE-1..6).
 
 Extended the frozen suite before implementing Lab 2 tooling. Both CLI replacement and six delayed-start trials fail at the missing exporter (127). The test compares observable readiness and a lower bound for intentional delay, not an exact wall time.
+
+## Lab 1 and workspace export
+
+Use `sh scripts/prepare.sh 1 NEW_DIRECTORY [--solution]`. A strict allowlist excludes ambient files. Destinations are new directories. The invalid-selection and overwrite test passed. Public smoke scripts accept loopback only, check status, and parse JSON with a resource-limited networkless Python container. The same exporter supports Labs 2 and 3 as their materials land.
+
+`.venv/bin/python -m unittest tests.integration.DockerLab.test_lab1_identity_and_config -v` passed (38.278 s). Additional Docker tests for lifecycle and build cache passed (2 in 34.606 s). Actual install hits A/B were miss/miss, hit/hit, miss/hit, miss/miss. Builds used unique inputs and cache-only output, no global prune. Lab 1 timing and worksheet checks passed. Labs 2 and 3 still pending at this commit. `sh -n` and Ruff passed.

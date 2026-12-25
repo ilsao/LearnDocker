@@ -1,0 +1,40 @@
+# LearnDocker
+
+用同一套 Notes 應用學 Docker 與 Docker Compose。第一個 Lab 追蹤容器與映像，第二個先手動部署再改用 Compose，最後交接一個能從故障中復原的系統。全程不必寫應用邏輯。
+
+## 從這裡開始
+
+先看[課綱](syllabus.md)與[環境檢查](prerequisites.md)。安裝和下載另計，課內目標 8 小時。準備本機 Docker、Compose、POSIX shell、curl、OpenSSL 和瀏覽器即可。每次實驗先記預測，再跑指令。
+
+| 教材 | 時間 | 需要證明的事 |
+| --- | --- | --- |
+| [Lab 1 · Container Fundamentals](labs/lab01-container-fundamentals/README.md) | 120 分 | 同一映像如何產生不同結果 |
+| [Lab 2 · Multi-Container Architecture](labs/lab02-multi-container/README.md) | 150 分 | 名稱、儲存和服務就緒能否分開驗證 |
+| [Lab 3 · Reliable Application Deployment](labs/lab03-reliable-deployment/README.md) | 180 分 | 別人能否部署、診斷和還原你的系統 |
+
+在 repository 根目錄選一個編號產生工作區。下列範例只準備第一個 Lab。用 2、3 和各自的新路徑準備後兩個。網站下載包提供相同檔案。
+
+```sh
+sh scripts/prepare.sh 1 work/lab1
+cd work/lab1
+```
+
+從 GUIDE.md 開始，填 worksheet.md。直接在倉庫的 starter/ 內操作會缺少共用檔案。工作區預設從 Git 排除，繳交前將要求的檔案另存到自己的 repository，檢查敏感資料。
+
+## 教學與對照
+
+[教師指南](instructor/teaching-guide.md) · [評分規準](instructor/grading-rubric.md) · [常見錯誤](instructor/common-mistakes.md)
+
+先完成自己的設計，再從 repo 根目錄執行 `sh scripts/prepare.sh 3 work/review3 --solution` 取得對照。可換編號，必須另選新目錄。solutions/ 僅保存差異，勿直接在那裡執行 Compose。
+
+## 網站與維護
+
+網站原始碼在 website/。只需要閱讀教材時，不必安裝以下工具。維護者使用 uv、Python 3.13 或 3.14、Make。
+
+```sh
+uv sync --locked
+make build
+make serve
+```
+
+開啟 http://127.0.0.1:4173/ 。輸出目錄 dist/ 可放在靜態主機的子路徑。變更教材後重建。詳細檢查入口見 [AGENTS.md](AGENTS.md)。

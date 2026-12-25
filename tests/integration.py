@@ -70,13 +70,13 @@ class DockerLab(unittest.TestCase):
     def info(self, service):
         return json.loads(self.run_cmd("docker", "inspect", self.compose("ps", "-q", service)))[0]
 
-    def request(self, path, status=200, content=None, wait=0):
+    def request(self, path, status=200, content=None, wait=0, raw=False, method="GET"):
         data = json.dumps({"content": content}).encode() if content is not None else None
         req = Request(
             self.url + path,
             data,
             {"Content-Type": "application/json"},
-            method="PUT" if data is not None else "GET",
+            method="PUT" if data is not None else method,
         )
         deadline = time.monotonic() + wait
         while True:
@@ -93,7 +93,7 @@ class DockerLab(unittest.TestCase):
             time.sleep(0.25)
         self.assertEqual(code, status, path)
         self.assertNotIn(self.password.encode(), body)
-        if code == 200 and path != "/":
+        if not raw and code == 200 and path != "/":
             return json.loads(body)
         return body
 
@@ -570,3 +570,37 @@ class DockerLab(unittest.TestCase):
             "nginx:1.29.6-alpine",
         )
         self.assertIn(b"nginx", self.request("/", wait=10))
+
+    def test_transfer(self):
+        """COURSE-1/6. Run the unseen exercise verbatim with a separate state directory."""
+        code = Path("instructor/transfer.md").read_text().split("```python\n")[1].split("```")[0]
+        self.root.mkdir()
+        source = self.root / "board.py"
+        source.write_text(code)
+        state = self.root / "data"
+        state.mkdir()
+        for index, mode in enumerate(("ro", "rw", "rw")):
+            cid = self.run_cmd(
+                "docker",
+                "run",
+                "-d",
+                "--cpus=0.5",
+                "--memory=96m",
+                "-p",
+                "127.0.0.1:" + self.port + ":7070",
+                "-v",
+                f"{source}:/board.py:ro",
+                "-v",
+                f"{state}:/state:{mode}",
+                "python:3.13.12-slim-bookworm",
+                "python",
+                "/board.py",
+            )
+            self.addCleanup(self.run_cmd, "docker", "rm", "-f", cid, check=False)
+            self.assertEqual(self.request("/live", wait=10, raw=True), b"online")
+            if index < 2:
+                self.request("/status", 404)
+                self.request("/status", 503 if mode == "ro" else 204, method="POST")
+            else:
+                self.assertEqual(self.request("/status", raw=True), b"checked in")
+            self.run_cmd("docker", "rm", "-f", cid)

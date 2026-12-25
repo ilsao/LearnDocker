@@ -88,3 +88,9 @@ The initial browser run revealed that the progress initializer had been defined 
 ## Policy baseline
 
 CHECK-1..4 baseline `.venv/bin/python -m unittest tests.test_policy -q` failed four cases before the policy entry point existed. Isolated Git fixtures cover staged content distinct from worktree content, permitted and prohibited paths, first push, missing decision record, invalid subjects and actual execution targets. CI design follows [checkout history settings](https://github.com/actions/checkout) and [uv's pinned Actions examples](https://docs.astral.sh/uv/guides/integration/github/). Human judgement remains necessary for English imperative meaning, a valid approval, test quality, relevance, deletion and merge decisions.
+
+## Executable repository checks
+
+Replaced the long procedural and unrelated experiment template with a 2,536-byte AGENTS.md (original 16,282 bytes). Retained human approval, scope, test-first review, safety, audit and Git boundaries. `make hooks` activated .githooks via this clone's core.hooksPath after confirming no configured hooks. Hook checks reject reserved paths, nonempty sensitive .env.example assignments, malformed spec or log paths, whitespace and invalid commit subjects. They do not claim to detect arbitrary credentials or judge English semantics. `python3 scripts/policy.py range 8a227b8 HEAD` and the initial zero-SHA range passed. An invalid subject was rejected. CI checks a decision log per change set, allowing incremental commits.
+
+`make check` passed 13 tests and static checks, `make browser` passed four tests, and `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 .github/workflows/course.yml` exited 0. Integration now refuses non-Unix Docker contexts and requires Linux Engine 28+ before creating fixtures. Running the end-to-end suite separately. No remote was configured so no hosted CI or deployment has run.

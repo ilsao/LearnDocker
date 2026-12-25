@@ -38,3 +38,17 @@ make serve
 ```
 
 開啟 http://127.0.0.1:4173/ 。輸出目錄 dist/ 可放在靜態主機的子路徑。變更教材後重建。詳細檢查入口見 [AGENTS.md](AGENTS.md)。
+
+## 維護者檢查
+
+```sh
+make hooks
+make check
+PLAYWRIGHT_SKIP_BROWSER_GC=1 uv run --locked playwright install chromium --only-shell
+make browser
+make integration
+```
+
+`make hooks` 只設定目前 clone 的 core.hooksPath。已有自訂 hook 路徑時會停止。`make check` 不需要 Docker。`make integration` 需本機 Unix socket 的 Docker Engine 28+ 和 Chromium，會建立有隨機前綴的臨時測試物件，測試後回收。建置需要網路，請在沒有正式工作負載的本機環境執行。測試不會清除其他專案或全域快取。若要預覽其他埠可用 `make serve PORT=4174`。
+
+`python3 scripts/policy.py range BASE HEAD` 檢查提交範圍的主旨、空白與決策紀錄。以實際 Git 基準版本替換 BASE。CI 在 push 與 pull request 重跑。規則能拒絕已知敏感路徑和 .env.example 的非空密碼，仍需人工查看其他內容是否包含敏感資訊。

@@ -1,0 +1,32 @@
+name: Validate LearnDocker
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  course:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      UV_PYTHON: "3.14"
+      PLAYWRIGHT_SKIP_BROWSER_GC: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.19"
+      - name: Check commit subjects and decision record
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          AFTER: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            BEFORE=$(git merge-base "$BEFORE" "$AFTER")
+          fi
+          python3 scripts/policy.py range "$BEFORE" "$AFTER"
+      - run: make check
+      - run: uv run --locked playwright install --with-deps chromium --only-shell
+      - run: make browser
+      - run: make integration

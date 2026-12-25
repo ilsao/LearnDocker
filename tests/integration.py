@@ -24,11 +24,36 @@ def free_port():
 
 
 class DockerLab(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Use the same CLI environment for the guard and for every fixture.
+        cls.docker_env = {
+            k: os.environ[k] for k in ("HOME", "PATH", "DOCKER_CONFIG") if k in os.environ
+        }
+        endpoint = subprocess.check_output(
+            ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"],
+            env=cls.docker_env,
+            text=True,
+            timeout=15,
+        ).strip()
+        if not endpoint.startswith("unix://"):
+            raise RuntimeError("Choose a local Docker socket before running the lab fixtures")
+        version = subprocess.check_output(
+            ["docker", "info", "--format", "{{.OSType}} {{.ServerVersion}}"],
+            env=cls.docker_env,
+            text=True,
+            timeout=15,
+        ).split()
+        if version[0] != "linux" or int(version[1].split(".")[0]) < 28:
+            raise RuntimeError(
+                "Reference network tests require Docker Engine 28+ with Linux containers"
+            )
+
     def setUp(self):
         self.name = "ldtest-" + secrets.token_hex(5)
         self.port = free_port()
         self.url = "http://127.0.0.1:" + self.port
-        self.env = {k: os.environ[k] for k in ("HOME", "PATH", "DOCKER_CONFIG") if k in os.environ}
+        self.env = self.docker_env.copy()
         self.env.update(COMPOSE_PROJECT_NAME=self.name, LAB_PORT=self.port)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

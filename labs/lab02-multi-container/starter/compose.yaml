@@ -1,0 +1,11 @@
+services:
+  api:
+    # TODO: build, environment, ports, networks, limits and readiness
+  db:
+    # TODO: version, configuration, storage, networks, limits and healthcheck
+
+volumes:
+  # TODO: persistent data
+
+networks:
+  # TODO: private bridge

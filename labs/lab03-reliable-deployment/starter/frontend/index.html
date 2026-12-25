@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes · LearnDocker</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font: 1rem/1.6 system-ui,sans-serif; background:#eff6fc; color:#142d4b }
+  main { width:min(92%,38rem); margin:8vh auto; padding:clamp(1.2rem,5vw,3rem); background:white; border-top:6px solid #1260ed; box-shadow:0 10px 46px #112e5110 }
+  h1 { margin:0 0 1.6rem; letter-spacing:-.04em }
+  label { font-weight:650 }
+  input,textarea,button { font:inherit; padding:.65rem .9rem; border-radius:.4rem }
+  input,textarea { border:1px solid #96abc3; display:block; width:100%; margin:.35rem 0 1.2rem; resize:vertical }
+  button { border:none; background:#1056dc; color:white; min-width:6rem; cursor:pointer }
+  button+button { background:#e8f0ff; color:#164691; margin-left:.4rem }
+  :focus-visible { outline:3px solid #ec9516; outline-offset:2px }
+  output { display:block; margin-top:1rem; min-height:1.6em }
+</style>
+<main>
+  <h1>Notes</h1>
+  <form>
+    <label>筆記代號<input required pattern="[A-Za-z0-9_\-]+" title="限英數、底線和連字號" placeholder="first-note"></label>
+    <label>內容<textarea rows="6" placeholder="輸入想儲存的內容"></textarea></label>
+    <button value="PUT">儲存</button><button value="GET">讀取</button>
+    <output aria-live="polite"></output>
+  </form>
+</main>
+<script>
+  const form = document.querySelector("form")
+  const key = form.querySelector("input")
+  const note = form.querySelector("textarea")
+  const statusLine = form.querySelector("output")
+  form.addEventListener("submit", async event => {
+    event.preventDefault()
+    const method = event.submitter?.value || "PUT"
+    const save = method === "PUT"
+    statusLine.textContent = "處理中…"
+    const url = "/api/notes/" + encodeURIComponent(key.value)
+    for (const control of form.elements) control.disabled = true
+    try {
+      const response = await fetch(url, {
+        method, cache: "no-store", signal: AbortSignal.timeout(8000),
+        headers: {"Content-Type":"application/json"},
+        body: save ? JSON.stringify({content:note.value}) : undefined
+      })
+      if (!response.ok) {
+        statusLine.textContent = response.status === 404 ? "找不到筆記" : "服務暫時無法使用，HTTP " + response.status
+        return
+      }
+      const data = await response.json()
+      if (data.key !== key.value || typeof data.content !== "string") throw new Error()
+      note.value = data.content
+      statusLine.textContent = save ? "已儲存" : "已讀取"
+    } catch {
+      statusLine.textContent = "未收到有效回應，請檢查連線後重試"
+    } finally {
+      for (const control of form.elements) control.disabled = false
+    }
+  })
+</script>
+</html>

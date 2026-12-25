@@ -27,3 +27,7 @@ Specs commit 7114d23 established 25 numbered criteria across five files. Verifie
 ## Application and packaging baseline
 
 Reviewed APP-1..6, ARCH-2..4, COURSE-2..6 and CHECK-2 against the tests before implementation. `.venv/bin/python -m unittest discover` reported one failure and four errors (absent exporter and starters). The negative export case explicitly checks the entry point to avoid a false pass on missing commands. `.venv/bin/python -m unittest tests.integration -v` initially could not bind inside the sandbox. With loopback access all three reached the missing exporter (exit 127). Ruff passed. Frozen cases cover invalid payloads, secret file preference, isolated downloads, HTTP including failures, real DB, network inspection, browser use, two modes and independent recovery. Playwright's installer automatically removed an unused v1232 cache. Reinstalled the exact v1232 headless shell and use PLAYWRIGHT_SKIP_BROWSER_GC for later installs.
+
+## Starter applications
+
+`.venv/bin/python -m unittest tests.test_application -v` passed three tests. Ruff check and format check passed. `docker build` of the Lab 2 API installed all eleven pinned runtime packages (uv pip compile for Linux 3.13) and the temporary image tag was removed. The supplied Flask 3.1.2 starter is preserved. Use a new bounded connection per request for observable failure recovery and parameterized SQL. The same-origin frontend accepts simple key identifiers and keeps note values as text. Browser and stack tests depend on the reference deployment below.

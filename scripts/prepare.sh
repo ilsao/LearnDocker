@@ -60,7 +60,7 @@ if [ "$#" = 3 ]; then
   case $1 in
     1) files="Dockerfile Dockerfile.naive .dockerignore" ;;
     2) files="compose.yaml scripts/manual.sh" ;;
-    3) files="compose.yaml compose.dev.yaml compose.deploy.yaml api/Dockerfile nginx/nginx.conf scripts/backup.sh scripts/restore.sh tests/acceptance.sh"
+    3) files="compose.yaml compose.dev.yaml compose.deploy.yaml api/Dockerfile nginx/Dockerfile nginx/nginx.conf frontend/.dockerignore scripts/backup.sh scripts/restore.sh tests/acceptance.sh"
        copy "$api/api/.dockerignore" api/.dockerignore ;;
   esac
   for file in $files; do copy "$solution/$file" "$file"; done

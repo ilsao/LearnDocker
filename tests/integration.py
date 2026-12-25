@@ -161,6 +161,7 @@ class DockerLab(unittest.TestCase):
 
     def test_lab3_gateway_browser_and_recovery(self):
         self.stack(3)
+        self.run_cmd("sh", "tests/acceptance.sh")
         gateway, api, db = [self.info(s) for s in ("gateway", "api", "db")]
         front, both, back = [set(s["NetworkSettings"]["Networks"]) for s in (gateway, api, db)]
         self.assertTrue(front and back and front.isdisjoint(back))
@@ -192,6 +193,33 @@ class DockerLab(unittest.TestCase):
             )
             self.assertNotEqual(probe.returncode, 0)
         self.compose("exec", "-T", "gateway", "nc", "-z", "-w", "2", "api", "8000")
+        # Probe the reverse edges in the DB namespace without installing tools there.
+        probe = [
+            "docker",
+            "run",
+            "--rm",
+            "--memory=64m",
+            "--cpus=0.5",
+            "--network",
+            "container:" + db["Id"],
+            "nginx:1.29.6-alpine",
+            "nc",
+            "-z",
+            "-w",
+            "2",
+        ]
+        self.run_cmd(*probe, "api", "8000")
+        gateway_ip = next(iter(gateway["NetworkSettings"]["Networks"].values()))["IPAddress"]
+        for target in ("gateway", gateway_ip):
+            self.assertNotEqual(self.run_cmd(*probe, target, "80", check=False).returncode, 0)
+        self.compose(
+            "exec",
+            "-T",
+            "api",
+            "python",
+            "-c",
+            "import socket; socket.create_connection(('gateway',80),2).close()",
+        )
         self.compose(
             "exec",
             "-T",
@@ -248,6 +276,17 @@ class DockerLab(unittest.TestCase):
                 ).returncode
             )
         self.run_cmd("sh", "scripts/restore.sh", "copy.dump", restore)
+        restored_id = self.compose("-p", restore, "ps", "-q", "db")
+        restored_db = json.loads(self.run_cmd("docker", "inspect", restored_id))[0]
+
+        def volume(container):
+            return next(
+                m["Name"]
+                for m in container["Mounts"]
+                if m["Destination"] == "/var/lib/postgresql/data"
+            )
+
+        self.assertNotEqual(volume(db), volume(restored_db))
         self.assertTrue(
             self.run_cmd("sh", "scripts/restore.sh", "copy.dump", restore, check=False).returncode
         )

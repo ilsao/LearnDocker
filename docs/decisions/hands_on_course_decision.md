@@ -106,3 +106,7 @@ Reproduced both missing-heading regressions by turning a milestone and an ordina
 ## Review corrections — manual resource ownership
 
 The new second-workspace test confirmed that recreate succeeded against another lab using the same LD_PROJECT. Now each successful manual up creates a random local marker excluded from distribution and version control. Recreate and down require a matching per-run label. `.venv/bin/python -m unittest tests.integration.DockerLab.test_lab2_cli_before_compose -v` passed (3.626 s), including a competing workspace's up, recreate and down attempts, same-note checks and normal owner replacement. Only temporary fixture data was used.
+
+## Review corrections — failed publishing
+
+First full `make integration` passed ten tests in 270.055 s. Review identified a possible leak between container creation and a failed port bind. A new failing-start fixture first failed on the missing helper. Lab 1 and transfer tests now create named containers, register exact-ID cleanup before start and remove the failed container immediately. `.venv/bin/python -m unittest tests.integration.DockerLab.test_failed_publish_cleanup tests.integration.DockerLab.test_transfer -v` passed both in 3.501 s. Verified the original port owner stayed running.

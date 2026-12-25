@@ -122,26 +122,32 @@ class DockerLab(unittest.TestCase):
             return json.loads(body)
         return body
 
+    def start_fixture(self, suffix, *args):
+        """Register the exact ID before Docker tries to bind a port."""
+        cid = self.run_cmd("docker", "create", "--name", self.name + "-" + suffix, *args)
+        self.addCleanup(self.run_cmd, "docker", "rm", "-f", cid, check=False)
+        try:
+            self.run_cmd("docker", "start", cid)
+        except (AssertionError, subprocess.TimeoutExpired):
+            self.run_cmd("docker", "rm", "-f", cid)
+            raise
+        return cid
+
     def test_lab1_identity_and_config(self):
         export(1, self.root, "--solution")
         self.run_cmd("docker", "build", "-t", self.name, ".", timeout=360)
         self.addCleanup(self.run_cmd, "docker", "image", "rm", self.name)
         for index, message in enumerate(("Hello Docker", "Hello A", "Hello B")):
-            name = self.name + str(index)
             args = ["-e", "APP_MESSAGE=" + message] if index else []
-            self.run_cmd(
-                "docker",
-                "run",
-                "--name",
-                name,
+            name = self.start_fixture(
+                str(index),
                 "--memory=128m",
                 "--cpus=0.5",
-                "-dp",
+                "-p",
                 f"127.0.0.1:{self.port}:8000",
                 *args,
                 self.name,
             )
-            self.addCleanup(self.run_cmd, "docker", "rm", "-f", name)
             self.request("/live", wait=15)
             data = json.loads(self.request("/"))
             self.assertEqual(data["message"], message)
@@ -615,10 +621,8 @@ class DockerLab(unittest.TestCase):
         state = self.root / "data"
         state.mkdir()
         for index, mode in enumerate(("ro", "rw", "rw")):
-            cid = self.run_cmd(
-                "docker",
-                "run",
-                "-d",
+            cid = self.start_fixture(
+                "board-" + str(index),
                 "--cpus=0.5",
                 "--memory=96m",
                 "-p",
@@ -631,7 +635,6 @@ class DockerLab(unittest.TestCase):
                 "python",
                 "/board.py",
             )
-            self.addCleanup(self.run_cmd, "docker", "rm", "-f", cid, check=False)
             self.assertEqual(self.request("/live", wait=10, raw=True), b"online")
             if index < 2:
                 self.request("/status", 404)
@@ -639,3 +642,24 @@ class DockerLab(unittest.TestCase):
             else:
                 self.assertEqual(self.request("/status", raw=True), b"checked in")
             self.run_cmd("docker", "rm", "-f", cid)
+
+    def test_failed_publish_cleanup(self):
+        """CHECK-2. A failed start must not leave a created container or affect its peer."""
+        self.root.mkdir()
+        args = (
+            "--memory=128m",
+            "--cpus=0.5",
+            "-p",
+            "127.0.0.1:" + self.port + ":80",
+            "nginx:1.29.6-alpine",
+        )
+        original = self.start_fixture("owner", *args)
+        self.assertIn(b"nginx", self.request("/", wait=10))
+        with self.assertRaises(AssertionError):
+            self.start_fixture("collision", *args)
+        self.assertEqual(
+            self.run_cmd("docker", "ps", "-aq", "--filter", "name=" + self.name + "-collision"), ""
+        )
+        self.assertEqual(
+            self.run_cmd("docker", "inspect", "-f", "{{.State.Running}}", original), "true"
+        )

@@ -369,7 +369,24 @@ class DockerLab(unittest.TestCase):
                 self.request("/api" + marker, wait=15)
             else:
                 self.request("/api" + marker, 404)
-                self.compose(*flags, "up", "-d", "--build", "--wait", "--wait-timeout", "90")
+                before = self.info("api")
+                self.compose(*flags, "build", "api")
+                self.compose(
+                    *flags,
+                    "up",
+                    "-d",
+                    "--no-deps",
+                    "--force-recreate",
+                    "--wait",
+                    "--wait-timeout",
+                    "90",
+                    "api",
+                )
+                after = self.info("api")
+                self.assertNotEqual(before["Id"], after["Id"], "API container was reused")
+                self.assertNotEqual(before["Image"], after["Image"], "API image was reused")
+                deployed = self.compose(*flags, "exec", "-T", "api", "cat", "/app/app.py")
+                self.assertEqual(deployed, source.read_text().strip())
                 self.request("/api" + marker, wait=15)
             source.write_text(original)
 

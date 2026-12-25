@@ -1,0 +1,21 @@
+# LearnDocker course, website and repository checks
+
+## Scope
+
+- User request and attached course plan (2026-12-25) — review and correct the plan, build the three labs and their website, and replace enforceable agent guidance with engineering checks.
+- Inherited from AGENTS.md at 8a227b8 — human approval of component specifications, prior research, tests first, fresh review, local isolation, scope control, incremental commits, decision and verification records. There was no implementation, test suite, build configuration, or remote.
+- The attachment names labs by topic, superseding the provisional part directories in docker_lab_guidance_decision.md. Preserve a single source for website and repository instructions.
+
+## Initial review
+
+The pasted network diagrams lost edge information. The final smoke test appears both as starter code and learner work. Secrets and restore first appear as independent work without prior practice. A running process alone cannot certify readiness. Clarify these distinctions and preserve the 120 + 150 + 180 + 30 minute budget as a target pending learner trials.
+
+## Approval and design
+
+The user explicitly approved organizing their supplied plan into docs/specs and implementing the corrections, separated solutions and instructor resources, Traditional Chinese static site with common source, downloads, local progress, tests and CI. The requirements are recorded in architecture.md, course.md, application.md, website.md and checks.md under docs/specs. No deployment or push is requested.
+
+- [Docker learning path](https://docs.docker.com/learn/paths/get-started-with-docker-containers/), [cache](https://docs.docker.com/build/cache/optimize/) and [storage](https://docs.docker.com/engine/storage/) support controlled comparisons. Separate the observed installation step from elapsed time, and volume reuse from backup. Use learner worksheets and a separate transfer assessment.
+- [Bridge DNS](https://docs.docker.com/engine/network/drivers/bridge/), [publishing](https://docs.docker.com/engine/network/port-publishing/) and [awesome-compose](https://github.com/docker/awesome-compose/tree/master/nginx-flask-mysql) inform explicit bidirectional network membership tests. Keep only loopback publishing and select PostgreSQL as requested. [Nginx resolution](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) matters after API replacement.
+- [Compose model](https://docs.docker.com/compose/intro/compose-application-model/), [startup](https://docs.docker.com/compose/how-tos/startup-order/), [up](https://docs.docker.com/reference/cli/docker/compose/up/), [secrets](https://docs.docker.com/compose/how-tos/use-secrets/) and [deployment overrides](https://docs.docker.com/compose/how-tos/production/) motivate a schema query over TCP, independent live and ready checks, file grants and thin overrides. The base must work by itself. [Official image initialization](https://github.com/docker-library/docs/blob/master/postgres/README.md) only runs on a fresh data directory. Use an independent restore and [strict restore errors](https://www.postgresql.org/docs/17/backup-dump.html).
+- [MkDocs](https://github.com/mkdocs/mkdocs) demonstrates static generation. A small [Markdown renderer with HTML off](https://markdown-it-py.readthedocs.io/en/latest/security.html) plus [ZIP packaging](https://docs.python.org/3/library/zipfile.html) allows task controls and exact download lists without an SPA or theme dependency. [Storage exceptions](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) require fallback. [Playwright](https://playwright.dev/python/docs/library), [Git hooks](https://git-scm.com/docs/githooks) and [Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow) enable repeatable checks.
+- Inspect the repository as a clean checkout, keep student state outside tracked files, use isolated per-run resources and record each validation result. OrbStack was initially stopped. The local engine reports 29.4.0 Linux aarch64 with Compose v5.1.2. Pulled tagged images for the lab fixtures.

@@ -4,7 +4,7 @@
 
 This repository contains a hands-on Docker lab in three parts and a companion website that guides learners through them in order.
 
-- Keep each part's instructions, starter files, and examples together in `labs/part-1/`, `labs/part-2/`, or `labs/part-3/`. State what learners will be able to do, what they need from earlier parts, and where to run each command. Include an observable success check and cleanup steps scoped to resources created by the exercise.
+- Keep each part's instructions, starter files, and examples together under `labs/` as defined in [the architecture](docs/specs/architecture.md). State what learners will be able to do, what they need from earlier parts, and where to run each command. Include an observable success check and cleanup steps scoped to resources created by the exercise.
 - Keep the website source in `website/`. Use the same part numbers and titles in navigation. Render or link to the instructions in `labs/` so each exercise has one authoritative copy.
 - When a part changes, follow the website links to its materials, run the documented steps from the stated starting conditions, and verify the expected result and cleanup. Preserve resources needed by later parts and explain when to remove them.
 

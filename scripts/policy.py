@@ -1,5 +1,7 @@
 """Shared rules for the Git index, course checkout and CI commit range."""
 
+from __future__ import annotations
+
 import argparse
 import re
 import subprocess
@@ -60,11 +62,15 @@ def check_path(name: str) -> None:
         raise ValueError(f"{name}: expected docs/decisions/task_decision.md")
 
 
-def check_files(files: list[str], index: bool = False) -> None:
+def check_files(files: list[str], revision: str | None = None) -> None:
     for name in files:
         check_path(name)
         if Path(name).name == ".env.example":
-            data = git("show", ":" + name) if index else Path(name).read_text()
+            data = (
+                git("show", revision + ":" + name)
+                if revision is not None
+                else Path(name).read_text()
+            )
             for line in data.splitlines():
                 key, _, value = line.partition("=")
                 if (
@@ -97,11 +103,25 @@ def history(before: str, after: str) -> None:
         if first
         else git("rev-parse", "--verify", "--end-of-options", before + "^{commit}").strip()
     )
-    commits = git("log", "--no-merges", "--format=%h %s", end if first else start + ".." + end)
+    commits = git("log", "--format=%H %P%x09%s", end if first else start + ".." + end)
     for entry in commits.splitlines():
-        revision, _, line = entry.partition(" ")
+        ancestry, _, line = entry.partition("\t")
+        revision, *parents = ancestry.split()
         try:
-            subject(line)
+            if len(parents) < 2:
+                subject(line)
+            # A later deletion does not remove a secret from earlier Git objects.
+            changed = names(
+                "diff-tree",
+                "--root",
+                "-r",
+                "-m",
+                "--no-commit-id",
+                "--name-only",
+                "--diff-filter=ACMR",
+                revision,
+            )
+            check_files(changed, revision)
         except ValueError as error:
             raise ValueError(f"{revision}: {error}") from error
     files = names("diff", "--name-only", "--diff-filter=ACMR", start, end)
@@ -122,7 +142,7 @@ def main() -> None:
     span.add_argument("after")
     args = parser.parse_args()
     if args.mode == "staged":
-        check_files(names("diff", "--cached", "--name-only", "--diff-filter=ACMR"), index=True)
+        check_files(names("diff", "--cached", "--name-only", "--diff-filter=ACMR"), revision="")
         subprocess.run(["git", "diff", "--cached", "--check"], check=True)
     elif args.mode == "message":
         subject(args.file.read_text().partition("\n")[0])

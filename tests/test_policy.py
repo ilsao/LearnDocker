@@ -122,3 +122,18 @@ class Policy(unittest.TestCase):
             "policy.py range",
         ):
             self.assertIn(name, workflow)
+
+    def test_range_catches_removed_local_data(self):
+        self.put("docs/decisions/one_decision.md")
+        self.git("commit", "-qm", "docs: Begin the change")
+        for i, name in enumerate((".env", "labs/.env.example", "copy.dump")):
+            with self.subTest(name=name):
+                base = self.git("rev-parse", "HEAD")
+                self.put(name, "DB_PASSWORD=hidden-fixture\n")
+                self.git("commit", "-qm", "feat: Add fixture")
+                self.git("rm", "-q", name)
+                self.put("docs/decisions/one_decision.md", str(i))
+                self.git("commit", "-qm", "docs: Record removal")
+                error = self.policy("range", base, "HEAD", ok=False)
+                self.assertIn(name, error)
+                self.assertNotIn("hidden-fixture", error)

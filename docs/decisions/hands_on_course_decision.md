@@ -80,3 +80,7 @@ Chose a port scene and three related instructional diagrams over a generic termi
 ## Website baseline
 
 Before implementation, `.venv/bin/python -m unittest tests.test_site` failed twice on missing website.build. `.venv/bin/python -m unittest tests.browser -v` had two failures and one error because the built pages, headings and controls did not exist. Frozen WEB-1..5 checks cover non-root hosting, constrained ZIP contents, safe rendering, invalid links, keyboard-accessible inputs, progress fallback, no-script reading, clipboard, mobile and desktop navigation.
+
+## Website verification
+
+The initial browser run revealed that the progress initializer had been defined without invocation. Invoking it fixed the missing task and copy controls. Reviewed rendered 1280 × 720 and 390 × 844 screens via Playwright CLI. The 13 evidence items now have an independent counter and keyboard support. Added this case before extending the UI (expected 13, observed 0), plus individual worksheet downloads. `.venv/bin/python -m website.build` generates 14 pages, 6 deterministic archives and 3 Markdown worksheets from an allowlist. `.venv/bin/python -m unittest discover -q` passed 9 tests including archive byte comparisons, and `.venv/bin/python -m unittest tests.browser -v` passed 4 browser journeys (2.527 s), including 360 px readings, disabled storage and JavaScript, subpath hosting, downloads, clipboard and reloading progress. Ruff and node --check passed. The site has no Docker access. Only 127.0.0.1:4173 is used for the local preview.

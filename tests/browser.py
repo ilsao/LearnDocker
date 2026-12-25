@@ -124,3 +124,21 @@ class Browser(unittest.TestCase):
             page.locator("[data-lab]").first.click()
             expect(page.get_by_role("link", name="下載起始包").first).to_be_visible()
             expect(page.locator("pre").first).to_be_visible()
+
+    def test_capstone_checklist_and_keyboard(self):
+        with self.visit(390) as page:
+            page.goto(self.url + "lab3.html")
+            page.locator("aside summary").click()
+            page.locator('aside a[href="#section-7"]').click()
+            checks = page.locator("input[data-evidence]")
+            expect(checks).to_have_count(13)
+            checks.first.focus()
+            page.keyboard.press("Space")
+            expect(page.locator("[data-evidence-count]")).to_contain_text("1 / 13")
+            expect(page.locator("[data-count]")).to_have_text("0 / 18")
+            page.reload()
+            expect(checks.first).to_be_checked()
+            page.get_by_role("link", name="學習單", exact=True).first.click()
+            with page.expect_download() as event:
+                page.get_by_role("link", name="下載學習單", exact=True).click()
+            self.assertIn("驗收報告", event.value.path().read_text())

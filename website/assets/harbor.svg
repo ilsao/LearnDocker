@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" fill="none">
+ <title>離港的貨櫃船</title>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c7e7ff"/><stop offset="1" stop-color="#e6f3ff"/></linearGradient>
+  <linearGradient id="hull" x2=".4" y2="1"><stop stop-color="#197bf8"/><stop offset="1" stop-color="#004bd4"/></linearGradient>
+  <linearGradient id="sea" x1=".1" y1="0" x2=".7" y2=".8"><stop stop-color="#a3daff"/><stop offset="1" stop-color="#cceaff"/></linearGradient>
+  <pattern id="ribs" width="8" height="42" patternUnits="userSpaceOnUse"><path d="M2 5v32" stroke="white" opacity=".32" stroke-width="2"/><path d="M4 5v32" stroke="#003e95" stroke-opacity=".25" stroke-width="2"/></pattern>
+  <g id="box">
+   <path d="M0 0h96v42H0z" fill="currentColor" stroke="#113869" stroke-width="1.6" stroke-linejoin="round"/>
+   <path fill="url(#ribs)" d="M1 0h94v42H1z"/>
+   <path d="M1 2h94M2 39h92" stroke="white" stroke-opacity=".42" stroke-width="1.8"/>
+   <path d="M4 3h5m79 0h5M4 39h5m79 0h5" stroke="#10386e" stroke-width="2.6"/>
+   <path d="M82 8h8v5h-8z" fill="#fff" opacity=".89"/>
+  </g>
+  <g id="end" stroke="#133d70" stroke-width="1.6">
+   <path d="m0 0 45-12v42L0 42z" fill="currentColor"/>
+   <path d="m0 0 45-12v42L0 42z" fill="#072661" opacity=".42"/>
+   <path d="M6 3v32l33-8V-6ZM22 0v30m-9-27v29M32-3v30"/>
+   <path stroke="#fff" opacity=".75" d="M10 3v30M29-2v30"/>
+  </g>
+  <g id="lid"><path d="m0 0 45-12h96L96 0z" fill="currentColor" stroke="#133d70" stroke-width="1.6" stroke-linejoin="round"/><path d="m2-1 43-10h94L96-1z" fill="#fff" opacity=".4"/></g>
+  <g id="bird" stroke="#2966a3" stroke-width="2.7" stroke-linecap="round"><path d="M0 0q11 0 15 8Q20-3 33-3"/></g>
+  <g id="cloud" fill="white"><path d="M0 29a16 16 0 0 1 21-12A30 30 0 0 1 77 15a20 20 0 0 1 31 14z"/><rect x="-10" y="28" width="133" height="4" rx="2"/></g>
+  <g id="crane" stroke="currentColor" stroke-linejoin="round">
+   <path d="M-41 0l40-119L41 0H30L0-95-32 0Z" fill="currentColor"/>
+   <path d="M-28-49h58M-20-103h38M-41-3h15M28-3h15" stroke-width="7"/>
+   <path d="M-9-119v-88l9-14 9 14v88zM-7-199l14 15-14 15 14 15-14 15M-121-137 0-214l72 77M-90-137l90-70 54 70" stroke-width="3"/>
+   <path d="M-132-135H81v11h-213z" stroke-width="3.8"/>
+   <path d="m-129-134 10 9 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9 10-9" stroke-width="2"/>
+   <path d="M-34-124h25v17h-25zm89-12h25v24H55zM-100-124h18v6h-18z" fill="currentColor"/>
+   <path d="M-96-118v50m10-50v50m-16 0h22" stroke-width="2.5"/>
+  </g>
+ </defs>
+ <!-- Skyline and port machinery -->
+ <path d="M102 353C80 220 134 154 274 132 409 111 421 10 560 46c132 35 165 178 129 303Z" fill="url(#sky)"/>
+ <circle cx="564" cy="117" r="51" fill="#ffce54"/>
+ <use href="#cloud" transform="translate(482 116) scale(.85)"/>
+ <use href="#cloud" transform="translate(183 120) scale(.76)"/>
+ <use href="#cloud" transform="translate(368 73) scale(.53)"/>
+ <use href="#cloud" transform="translate(641 178) scale(.62)"/>
+ <use href="#bird" transform="translate(243 104) rotate(7) scale(.87)"/>
+ <use href="#bird" transform="translate(282 73) rotate(-5) scale(.68)"/>
+ <use href="#bird" transform="translate(296 116) scale(.53)"/>
+ <use href="#bird" transform="translate(620 81) scale(.55)"/>
+ <path fill="#badcfb" d="M39 355v-63h23v-35h19v-23h24v41h28v-61h38v-56h18v91h35v-32h16v-36h25v128h212v-47h47v-68h20v55h27v-25h40v62h29v-51h26v32h42v-27h14v115z"/>
+ <path fill="#99caf9" d="M31 352v-31h46v-32h14v24h27v-48h19v62h35v-37h39v61h402v-70h21v19h30v-36h31v67h36v21z"/>
+ <use href="#crane" transform="translate(648 345) scale(.91)" color="#8dbff0"/>
+ <use href="#crane" transform="translate(156 347) scale(.63)" color="#77b5f5"/>
+ <path stroke="#78b4eb" stroke-width="4" d="M18 351h716"/>
+ <path fill="url(#sea)" d="M18 354h720l-72 16 54 12-88 14 50 9-218 44-99-7-49 7-130-22 22-7-143-27 50-9z"/>
+ <path d="m178 393 248 44 147-22 73-17-150-25z" fill="#70b6fa"/>
+ <!-- Rear deck and wheelhouse -->
+ <g stroke="#10376a" stroke-width="2.4" stroke-linejoin="round">
+  <path d="M517 280V157h82v119" fill="#fbfdff"/>
+  <path d="m599 160 26-8v109l-26 15z" fill="#94c9ff"/>
+  <path d="M551 116v-52m-15 22h30m-26-12h20M526 120V90m55 29V78m-7 12h15"/>
+  <path d="M551 66V49" stroke-width="4"/>
+  <path d="M551 50l30 6-30 7z" fill="#1164e7" stroke-width="1.5"/>
+  <path d="M514 119h90l23-7h-88z" fill="#b7dfff"/>
+  <path d="M507 119h98l-6 31h-86z" fill="#fff"/>
+  <path d="m605 119 25-7-5 30-26 8z" fill="#94c9ff"/>
+  <path d="M502 116h106l23-7v7l-23 7H502Z" fill="#0e60dc"/>
+  <path d="M508 147h95v8h-95zm0 33h95v7h-95zm0 34h95v7h-95z" fill="white"/>
+  <path d="m603 147 26-8v8l-26 8zm0 33 26-8v7l-26 8zm0 34 26-8v7l-26 8z" fill="#75b5ff"/>
+  <path d="M626 238v-38h20v38" fill="#1457cb"/>
+  <path d="M622 195h27v9h-27z" fill="#143467"/>
+  <rect x="588" y="231" width="52" height="20" rx="10" fill="#ffb821"/>
+ </g>
+ <path stroke="#123769" stroke-width="11" stroke-dasharray="10 4" d="M517 135h78m13-3 15-5"/>
+ <path stroke="#1c477e" stroke-width="8" stroke-dasharray="7 7" d="M526 168h67m-67 34h67m15-37 13-4m-13 38 13-4"/>
+ <path d="M638 257h40v18m-25-18v19m14-19v18" stroke="#11386b" stroke-width="2"/>
+ <!-- Stacked cargo -->
+ <g transform="translate(94 280) skewY(-3)">
+  <g color="#0871f6"><use href="#lid" x="48" y="-42"/><use href="#box" x="48" y="-42"/></g>
+  <g color="#f8fbff"><use href="#lid" x="144" y="-84"/><use href="#box" x="144" y="-84"/></g>
+  <g color="#1769e1"><use href="#box" x="144" y="-42"/></g>
+  <g color="#ffbc27"><use href="#lid" x="240" y="-126"/><use href="#box" x="240" y="-126"/><use href="#end" x="336" y="-126"/></g>
+  <g color="#499eff"><use href="#box" x="240" y="-84"/></g>
+  <g color="#fcfbf6"><use href="#box" x="240" y="-42"/></g>
+  <g color="#0060dd"><use href="#lid" x="336" y="-84"/><use href="#box" x="336" y="-84"/><use href="#end" x="432" y="-84"/></g>
+  <g color="#ffb425"><use href="#box" x="336" y="-42"/></g>
+  <g color="#459cff"><use href="#lid" x="432" y="-42"/><use href="#box" x="432" y="-42"/><use href="#end" x="528" y="-42"/></g>
+ </g>
+ <!-- Bow and hull -->
+ <g stroke="#0e3467" stroke-width="3" stroke-linejoin="round">
+  <path d="m73 256 133 25 45-8 294-16 31 13 102-7-21 92-54 14-412 30-62-35z" fill="#143769"/>
+  <path d="m73 256 133 25 45-8 294-16 31 13 102-7-14 65-437 34-111-35z" fill="url(#hull)"/>
+  <path d="m73 256 133 25 21 81-111-35z" fill="#073d9e"/>
+  <path d="m116 327 111 35 437-34-4 16-430 37-105-38Z" fill="#ffb922"/>
+  <path d="m125 343 105 38 4 14-43 4-62-35z" fill="#103976"/>
+  <path d="m72 253 135 23 44-8 294-16 31 13 104-7-2 9-102 7-32-13-291 16-46 8-131-23z" fill="#fff"/>
+  <path d="M99 255v-23l38 6v23m-20-26v23M110 233v-22m-8 8h16"/>
+ </g>
+ <g fill="#11376b">
+  <circle cx="109" cy="288" r="7" stroke="#b8e0ff" stroke-width="2"/>
+  <path d="M250 298l55-4 1 8-55 4zm314-7 57-4v5l-57 4zm0 11 39-3v4l-39 3z" fill="#fff"/>
+  <path d="M407 306l22-14 22 11v24l-22 14-22-11z" fill="#f0f8ff"/>
+  <path d="m407 306 22 11 22-14m-22 14v24m-11-42 22 11v12" stroke="#1264db" stroke-width="3"/>
+  <path d="M623 312l22-2m-352 29 67-5" stroke="white" stroke-width="3" stroke-dasharray="7 5"/>
+ </g>
+ <!-- Wake -->
+ <g stroke-linecap="round">
+  <path d="M62 357q33-12 49 14 16-5 31 11l77 21 73-8 69 2 50-14m70-3 93-8 42-7q18-21 37-8 15-18 48-4" stroke="#fff" stroke-width="9"/>
+  <path d="M23 366h38m1 18h32m32 11 51 9m48 11 90 12m182-25 69-7m36-9 64-11m26-7h27M350 451h51" stroke="#3088eb" stroke-width="3"/>
+  <path d="m108 369 39 17m80 18 101 11m162 5 137-21m-238 28 49 5M70 375h24m570 12h21" stroke="#fff" stroke-width="4"/>
+ </g>
+</svg>

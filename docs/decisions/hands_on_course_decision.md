@@ -23,3 +23,7 @@ The user explicitly approved organizing their supplied plan into docs/specs and 
 ## Baseline environment
 
 Specs commit 7114d23 established 25 numbered criteria across five files. Verified file presence and `git diff --cached --check`. Maintainer tools use Python 3.13–3.14, uv.lock, unittest, Ruff, markdown-it-py and Playwright. `uv sync --locked` installed 14 packages under Python 3.14.6, import checks passed. `git check-ignore` excludes work, secrets, .env and backups while allowing .env.example. Learners do not install these tools.
+
+## Application and packaging baseline
+
+Reviewed APP-1..6, ARCH-2..4, COURSE-2..6 and CHECK-2 against the tests before implementation. `.venv/bin/python -m unittest discover` reported one failure and four errors (absent exporter and starters). The negative export case explicitly checks the entry point to avoid a false pass on missing commands. `.venv/bin/python -m unittest tests.integration -v` initially could not bind inside the sandbox. With loopback access all three reached the missing exporter (exit 127). Ruff passed. Frozen cases cover invalid payloads, secret file preference, isolated downloads, HTTP including failures, real DB, network inspection, browser use, two modes and independent recovery. Playwright's installer automatically removed an unused v1232 cache. Reinstalled the exact v1232 headless shell and use PLAYWRIGHT_SKIP_BROWSER_GC for later installs.

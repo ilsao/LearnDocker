@@ -51,3 +51,26 @@ class StaticSite(unittest.TestCase):
                         self.assertEqual({name: z.read(name) for name in z.namelist()}, expected)
             self.assertFalse(list(dest.rglob(".env")))
             self.assertFalse(list(dest.rglob("*.py")))
+
+    def test_missing_headings_fail_at_build_time(self):
+        from unittest.mock import patch
+
+        from website import build
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for lab in sorted(Path("labs").glob("lab*")):
+                path = root / "labs" / lab.name
+                path.mkdir(parents=True)
+                (path / "worksheet.md").write_text("sheet")
+                source = (lab / "README.md").read_text()
+                (path / "README.md").write_text(source)
+            with patch.object(build, "ROOT", root):
+                self.assertEqual(len(build.read_labs()), 3)
+                for heading in ("### Milestone 3", "## 背景"):
+                    with self.subTest(heading=heading):
+                        (path / "README.md").write_text(
+                            source.replace(heading, heading.lstrip("# "))
+                        )
+                        with self.assertRaises(ValueError):
+                            build.read_labs()

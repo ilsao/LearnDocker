@@ -98,3 +98,7 @@ Replaced the long procedural and unrelated experiment template with a 2,536-byte
 ## Review corrections — Git history
 
 Fresh review identified a range-check blind spot. Three two-commit reproductions (deleted .env, populated .env.example, dump) passed incorrectly. The range checker now inspects changed paths and example blobs in every introduced revision, including merges, without printing secret values. `.venv/bin/python -m unittest tests.test_policy -q` passed five cases and `python3 scripts/policy.py range 0000000000000000000000000000000000000000 HEAD` passed.
+
+## Review corrections — course navigation
+
+Reproduced both missing-heading regressions by turning a milestone and an ordinary section into paragraph text. The build now checks actual Markdown heading tokens, order, nesting and count before creating links or downloads. `.venv/bin/python -m unittest tests.test_site -q` passed three tests including both negative inputs. The 14-page build passed again.

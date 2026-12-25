@@ -68,9 +68,22 @@ def read_labs() -> list[Lab]:
         prefix = f"# Lab {number} · "
         if not heading.startswith(prefix) or not intro.startswith("> "):
             raise ValueError(f"{path}: expected lab heading and subtitle")
-        tasks = TASK.findall(body)
-        if [n for n, _, _ in tasks] != list("123456"):
-            raise ValueError(f"{path}: expected six sequential tasks")
+        tokens = MD.parse(body)
+        headings = [
+            (token.tag, tokens[i + 1].content)
+            for i, token in enumerate(tokens)
+            if token.type == "heading_open" and token.level == 0
+        ]
+        sections = "學習目標 先備條件 背景 任務 實驗 概念題 驗收測試 交付成果 參考資料".split()
+        if [text for tag, text in headings if tag == "h2"] != sections:
+            raise ValueError(f"{path}: missing or out-of-order section heading")
+        tasks = [
+            match.groups()
+            for tag, text in headings[4:10]
+            if tag == "h3" and (match := TASK.fullmatch(text))
+        ]
+        if len(headings) != 15 or [n for n, _, _ in tasks] != list("123456"):
+            raise ValueError(f"{path}: expected six sequential task headings under 任務")
         labs.append(
             Lab(
                 number,

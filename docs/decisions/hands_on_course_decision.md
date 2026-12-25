@@ -35,3 +35,5 @@ Reviewed APP-1..6, ARCH-2..4, COURSE-2..6 and CHECK-2 against the tests before i
 ## Curriculum baseline
 
 `.venv/bin/python -m unittest tests.test_course` initially failed on the missing overview and all three missing guides. Before authoring, froze checks for the nine sections, 18 ordered time boxes, worksheet evidence, 14 capstone requirements, 13 checks and grading weights (COURSE-1..6).
+
+Extended the frozen suite before implementing Lab 2 tooling. Both CLI replacement and six delayed-start trials fail at the missing exporter (127). The test compares observable readiness and a lower bound for intentional delay, not an exact wall time.

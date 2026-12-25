@@ -282,3 +282,38 @@ class DockerLab(unittest.TestCase):
                 self.compose(*flags, "up", "-d", "--build", "--wait", "--wait-timeout", "90")
                 self.request("/api" + marker, wait=15)
             source.write_text(original)
+
+    def test_lab2_cli_before_compose(self):
+        """COURSE-4. Named network alias and volume survive DB replacement."""
+        export(2, self.root, "--solution")
+        self.env.update(LD_PROJECT=self.name)
+        (self.root / ".env").write_text(f"DB_PASSWORD={self.password}\n")
+        script = ("sh", "scripts/manual.sh")
+        self.assertEqual(self.run_cmd(*script, "invalid", check=False).returncode, 2)
+        self.addCleanup(self.run_cmd, *script, "down")
+        self.run_cmd(*script, "up", timeout=360)
+        self.request("/ready", wait=30)
+        self.request("/notes/manual", content="original")
+        self.run_cmd(*script, "recreate")
+        self.request("/ready", wait=30)
+        self.assertEqual(self.request("/notes/manual")["content"], "original")
+        self.run_cmd(*script, "down")
+
+    def test_lab2_delayed_start(self):
+        """COURSE-4. Run three fresh starts per condition, keep the same volume."""
+        self.stack(2)
+        self.compose("down")
+        for mode in ("started", "healthy"):
+            output = self.run_cmd("sh", "tests/measure.sh", mode, timeout=240)
+            rows = [line.split(",") for line in output.splitlines() if line.startswith(mode + ",")]
+            self.assertEqual(len(rows), 3, output)
+            for index, row in enumerate(rows, 1):
+                label, trial, db, sql, api, ready, outage = row
+                self.assertEqual((label, int(trial)), (mode, index))
+                self.assertGreaterEqual(int(sql) - int(db), 9)
+                self.assertGreaterEqual(int(ready), int(api))
+                self.assertIn(outage, ("yes", "no"))
+                if mode == "healthy":
+                    self.assertGreaterEqual(int(api) - int(db), 9)
+                else:
+                    self.assertEqual(outage, "yes")
